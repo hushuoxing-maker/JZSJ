@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI空间建筑全链路智能体 · ARCHITECT INTELLIGENCE v6.0</title>
+    <style>
+        :root {
+            --bg: #08090b;
+            --panel: #111318;
+            --card: #181b20;
+            --border: #242830;
+            --accent: #c8a45c;
+            --accent2: #e0c878;
+            --blue: #5b9bd5;
+            --green: #3cb878;
+            --red: #e05560;
+            --text: #e0e0e0;
+            --muted: #6e7178;
+            --label: #909298;
+            --tag-bg: #1c1e24;
+            --tag-selected: rgba(200,164,92,0.2);
+            --tag-multi: rgba(91,155,213,0.2);
+            --radius: 5px;
+            --radius-lg: 8px;
+            --radius-pill: 20px;
+            --font-mono: 'JetBrains Mono','Fira Code','Consolas',monospace;
+            --font-sans: 'PingFang SC','Microsoft YaHei','Helvetica Neue',sans-serif;
+            --shadow: 0 4px 24px rgba(0,0,0,0.6);
+            --transition: 0.2s ease;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;line-height:1.5;}
+        .topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--panel);position:sticky;top:0;z-index:200;gap:10px;flex-wrap:wrap;min-height:48px;}
+        .topbar-left{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+        .logo{font-size:11px;font-weight:700;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;white-space:nowrap;}
+        .topbar-title{font-size:10px;font-weight:500;letter-spacing:2px;color:var(--muted);text-transform:uppercase;white-space:nowrap;}
+        .topbar-actions{display:flex;gap:7px;align-items:center;flex-shrink:0;flex-wrap:wrap;}
+        .btn-accent{padding:7px 16px;background:var(--accent);color:#1a1a1a;border:none;font-size:11px;font-weight:700;cursor:pointer;border-radius:var(--radius);letter-spacing:1px;transition:all var(--transition);font-family:inherit;white-space:nowrap;}
+        .btn-accent:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 14px rgba(200,164,92,0.35);}
+        .btn-accent2{padding:7px 16px;background:var(--blue);color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;border-radius:var(--radius);letter-spacing:1px;transition:all var(--transition);font-family:inherit;white-space:nowrap;}
+        .btn-accent2:hover{background:#7ab8f0;transform:translateY(-1px);box-shadow:0 4px 14px rgba(91,155,213,0.35);}
+        .btn-ghost{padding:6px 14px;border:1px solid var(--border);background:transparent;color:var(--label);font-size:10px;cursor:pointer;border-radius:var(--radius);letter-spacing:1px;transition:all var(--transition);font-family:inherit;white-space:nowrap;}
+        .btn-ghost:hover{border-color:#555;color:var(--text);}
+        .badge{font-size:9px;padding:3px 9px;border-radius:var(--radius-pill);background:var(--accent);color:#1a1a1a;font-weight:700;letter-spacing:1px;}
+        .main{display:grid;grid-template-columns:480px 1fr;flex:1;overflow:hidden;}
+        .left-panel{border-right:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;height:calc(100vh - 48px);position:sticky;top:48px;}
+        .left-header{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+        .left-title{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--label);text-transform:uppercase;}
+        .selected-count{font-size:9px;color:var(--accent);letter-spacing:1px;font-family:var(--font-mono);}
+        .left-scroll{flex:1;overflow-y:auto;padding:6px 0;}
+        .left-scroll::-webkit-scrollbar{width:4px;}.left-scroll::-webkit-scrollbar-track{background:transparent;}.left-scroll::-webkit-scrollbar-thumb{background:#2a2a30;border-radius:3px;}
+        .accordion{border-bottom:1px solid rgba(255,255,255,0.04);}
+        .accordion-header{padding:10px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;transition:background var(--transition);gap:8px;}
+        .accordion-header:hover{background:rgba(255,255,255,0.02);}
+        .accordion-label{font-size:10px;font-weight:600;letter-spacing:1.5px;color:var(--label);text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+        .accordion-icon{font-size:9px;color:var(--muted);transition:transform var(--transition);}
+        .accordion.open .accordion-icon{transform:rotate(180deg);}
+        .accordion-body{display:none;padding:6px 16px 12px;}
+        .accordion.open .accordion-body{display:block;}
+        .tag-group{margin-bottom:8px;}.tag-group:last-child{margin-bottom:0;}
+        .tag-group-title{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;padding-left:6px;border-left:2px solid var(--accent);}
+        .tags{display:flex;flex-wrap:wrap;gap:4px;}
+        .tag{padding:3px 9px;background:var(--tag-bg);border:1px solid var(--border);color:var(--label);font-size:10px;border-radius:var(--radius-pill);cursor:pointer;transition:all var(--transition);user-select:none;white-space:nowrap;font-family:inherit;}
+        .tag:hover{border-color:#444;color:#ccc;background:#22252b;}
+        .tag.selected{background:var(--tag-selected);border-color:var(--accent);color:var(--accent2);font-weight:500;}
+        .tag.multi-selected{background:var(--tag-multi);border-color:var(--blue);color:#8cc8ff;font-weight:500;}
+        .input-row{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
+        .input-row label{font-size:9px;color:var(--muted);letter-spacing:1px;}
+        .input-row input,.input-row select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px 10px;font-size:11px;border-radius:var(--radius);width:100%;transition:border-color var(--transition);font-family:inherit;}
+        .input-row input:focus,.input-row select:focus{outline:none;border-color:var(--accent);}
+        .input-row select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath fill='%23666' d='M5 7L1 3h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:28px;}
+        .right-panel{background:var(--bg);display:flex;flex-direction:column;height:calc(100vh - 48px);overflow:hidden;}
+        .right-header{padding:10px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:10px;flex-wrap:wrap;}
+        .right-title{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--label);}
+        .right-tabs{display:flex;gap:3px;}
+        .right-tab{padding:5px 12px;font-size:10px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--label);letter-spacing:1px;border-radius:var(--radius);transition:all var(--transition);font-family:inherit;}
+        .right-tab.active{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600;}
+        .right-scroll{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px;}
+        .right-scroll::-webkit-scrollbar{width:5px;}.right-scroll::-webkit-scrollbar-track{background:transparent;}.right-scroll::-webkit-scrollbar-thumb{background:#25252b;border-radius:3px;}
+        .report-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;display:flex;flex-direction:column;gap:10px;}
+        .report-card h3{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:1px;border-bottom:1px solid var(--border);padding-bottom:8px;}
+        .report-card p,.report-card li{font-size:11px;color:#c0c0c0;line-height:1.7;}
+        .prompt-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;flex-direction:column;gap:8px;}
+        .prompt-num{font-size:8px;font-weight:700;letter-spacing:2px;color:var(--accent);font-family:var(--font-mono);}
+        .prompt-text{font-size:11px;color:#c0c0c0;line-height:1.7;word-break:break-word;}
+        .btn-copy{padding:4px 10px;background:transparent;border:1px solid var(--border);color:var(--label);font-size:9px;cursor:pointer;border-radius:var(--radius);letter-spacing:0.8px;transition:all var(--transition);font-family:inherit;align-self:flex-end;}
+        .btn-copy:hover{border-color:var(--accent);color:var(--accent);}
+        .btn-copy.copied{border-color:var(--green);color:var(--green);}
+        .budget-table{width:100%;border-collapse:collapse;font-size:10px;margin-top:6px;}
+        .budget-table th,.budget-table td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;}
+        .budget-table th{color:var(--muted);font-weight:500;letter-spacing:1px;}
+        .budget-total{font-size:15px;font-weight:700;color:var(--accent2);text-align:right;margin-top:8px;}
+        .toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:9px 20px;border-radius:var(--radius);font-size:11px;font-weight:600;opacity:0;pointer-events:none;z-index:9999;transition:opacity 0.3s;}
+        .toast.show{opacity:1;}
+        @media(max-width:1000px){.main{grid-template-columns:1fr;}.left-panel{height:auto;max-height:45vh;position:relative;top:0;}.right-panel{height:auto;}}
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-left"><span class="logo">◆ ARCHITECT AI</span><span class="topbar-title">全链路智能体 v6.0</span></div>
+        <div class="topbar-actions">
+            <span class="badge" id="totalBadge">0组</span>
+            <button class="btn-ghost" onclick="clearAll()">清空</button>
+            <button class="btn-accent2" onclick="generateFullReport()">🧠 全链路分析报告</button>
+            <button class="btn-accent" onclick="generatePrompts()">⚡ 生成20组提示词</button>
+        </div>
+    </div>
+    <div class="main">
+        <div class="left-panel" id="leftPanel">
+            <div class="left-header"><span class="left-title">参数控制台</span><span class="selected-count" id="selCount">已选0项</span></div>
+            <div class="left-scroll" id="leftScroll"></div>
+        </div>
+        <div class="right-panel">
+            <div class="right-header">
+                <span class="right-title" id="rightTitle">📋 全链路输出</span>
+                <div class="right-tabs">
+                    <button class="right-tab active" data-tab="report" onclick="switchTab('report')">📊 分析报告</button>
+                    <button class="right-tab" data-tab="prompts" onclick="switchTab('prompts')">📝 提示词</button>
+                    <button class="right-tab" data-tab="budget" onclick="switchTab('budget')">💰 报价</button>
+                </div>
+                <button class="btn-ghost" id="copyAllBtn" onclick="copyAllPrompts()">📋 复制全部提示词</button>
+            </div>
+            <div class="right-scroll" id="rightScroll"></div>
+        </div>
+    </div>
+    <div class="toast" id="toast">✓ 已复制</div>
+    <script>
+        (function() {
+            const CLASSIFICATION_DATA = [
+                { id: 'project_info', label: '项目信息输入', icon: '📋', isInput: true },
+                { id: 'building_type', label: '建筑类型', icon: '🏗️', multi: false, groups: [
+                    { title: '居住建筑', options: [
+                        {val:'城市住宅',label:'城市住宅'},{val:'高层住宅',label:'高层住宅'},{val:'超高层住宅',label:'超高层住宅'},
+                        {val:'大平层',label:'大平层'},{val:'公寓',label:'公寓'},{val:'Loft',label:'Loft'},
+                        {val:'酒店公寓',label:'酒店公寓'},{val:'青年社区',label:'青年社区'}
+                    ]},
+                    { title: '别墅住宅', options: [
+                        {val:'独栋别墅',label:'独栋别墅'},{val:'联排别墅',label:'联排别墅'},{val:'双拼别墅',label:'双拼别墅'},
+                        {val:'合院别墅',label:'合院别墅'},{val:'四合院',label:'四合院'},{val:'庭院别墅',label:'庭院别墅'},
+                        {val:'山顶别墅',label:'山顶别墅'},{val:'半山别墅',label:'半山别墅'},{val:'森林别墅',label:'森林别墅'},
+                        {val:'海景别墅',label:'海景别墅'},{val:'湖景别墅',label:'湖景别墅'},{val:'悬崖别墅',label:'悬崖别墅'},
+                        {val:'沙漠别墅',label:'沙漠别墅'}
+                    ]},
+                    { title: '自建房', options: [
+                        {val:'农村自建房',label:'农村自建房'},{val:'城镇自建房',label:'城镇自建房'},
+                        {val:'新中式自建房',label:'新中式自建房'},{val:'欧式自建房',label:'欧式自建房'},
+                        {val:'现代自建房',label:'现代自建房'},{val:'三层自建房',label:'三层自建房'},
+                        {val:'四层自建房',label:'四层自建房'},{val:'五层自建房',label:'五层自建房'},
+                        {val:'带车库自建房',label:'带车库自建房'},{val:'带庭院自建房',label:'带庭院自建房'},
+                        {val:'带泳池自建房',label:'带泳池自建房'},{val:'带地下室自建房',label:'带地下室自建房'}
+                    ]},
+                    { title: '商业建筑', options: [
+                        {val:'商业综合体',label:'商业综合体'},{val:'商场',label:'商场'},{val:'购物中心',label:'购物中心'},
+                        {val:'CBD综合体',label:'CBD综合体'},{val:'文旅综合体',label:'文旅综合体'},{val:'城市综合体',label:'城市综合体'}
+                    ]},
+                    { title: '品牌建筑', options: [
+                        {val:'品牌旗舰店',label:'品牌旗舰店'},{val:'品牌体验馆',label:'品牌体验馆'},
+                        {val:'品牌展厅',label:'品牌展厅'},{val:'AI科技馆',label:'AI科技馆'}
+                    ]},
+                    { title: '文旅建筑', options: [
+                        {val:'民宿',label:'民宿'},{val:'度假酒店',label:'度假酒店'},{val:'温泉酒店',label:'温泉酒店'},
+                        {val:'景区建筑',label:'景区建筑'},{val:'露营基地',label:'露营基地'},{val:'网红建筑',label:'网红建筑'}
+                    ]},
+                    { title: '办公建筑', options: [
+                        {val:'总部大楼',label:'总部大楼'},{val:'科技办公楼',label:'科技办公楼'},
+                        {val:'AI产业园',label:'AI产业园'},{val:'创意园',label:'创意园'},
+                        {val:'联合办公',label:'联合办公'},{val:'金融中心',label:'金融中心'},{val:'数字大厦',label:'数字大厦'}
+                    ]},
+                    { title: '公共建筑', options: [
+                        {val:'博物馆',label:'博物馆'},{val:'美术馆',label:'美术馆'},{val:'图书馆',label:'图书馆'},
+                        {val:'体育馆',label:'体育馆'},{val:'医院',label:'医院'},{val:'学校',label:'学校'},
+                        {val:'高铁站',label:'高铁站'},{val:'机场低层建筑',label:'机场低层建筑'}
+                    ]}
+                ]},
+                { id: 'building_height', label: '建筑高度', icon: '📏', multi: false, groups: [
+                    { title: '高度分类', options: [
+                        {val:'1层',label:'1层'},{val:'1~3层',label:'1~3层'},{val:'4~8层',label:'4~8层'},
+                        {val:'9~18层',label:'9~18层'},{val:'18~33层',label:'18~33层'},
+                        {val:'100米以上',label:'100米以上'},{val:'300米以上',label:'300米以上'}
+                    ]}
+                ]},
+                { id: 'building_structure', label: '建筑结构', icon: '🔩', multi: false, groups: [
+                    { title: '结构类型', options: [
+                        {val:'钢筋混凝土结构',label:'钢筋混凝土结构'},{val:'钢结构',label:'钢结构'},
+                        {val:'木结构',label:'木结构'},{val:'轻钢结构',label:'轻钢结构'},
+                        {val:'装配式建筑',label:'装配式建筑'},{val:'参数化结构',label:'参数化结构'}
+                    ]}
+                ]},
+                { id: 'arch_style', label: '建筑风格', icon: '🎨', multi: false, groups: [
+                    { title: '现代类', options: [
+                        {val:'现代主义',label:'现代主义'},{val:'极简主义',label:'极简主义'},{val:'包豪斯',label:'包豪斯'},
+                        {val:'解构主义',label:'解构主义'},{val:'参数化建筑',label:'参数化建筑'},{val:'流线型建筑',label:'流线型建筑'},
+                        {val:'未来主义',label:'未来主义'},{val:'数字建筑',label:'数字建筑'},{val:'AI科技风',label:'AI科技风'},
+                        {val:'白盒子建筑',label:'白盒子建筑'},{val:'超现实建筑',label:'超现实建筑'},{val:'赛博朋克',label:'赛博朋克'},
+                        {val:'太空建筑',label:'太空建筑'},{val:'生物建筑',label:'生物建筑'}
+                    ]},
+                    { title: '东方类', options: [
+                        {val:'新中式',label:'新中式'},{val:'宋式美学',label:'宋式美学'},{val:'唐风',label:'唐风'},
+                        {val:'禅意',label:'禅意'},{val:'枯山水',label:'枯山水'},{val:'徽派',label:'徽派'},
+                        {val:'日式侘寂',label:'日式侘寂'},{val:'京都风',label:'京都风'},{val:'东方庭院',label:'东方庭院'}
+                    ]},
+                    { title: '欧洲类', options: [
+                        {val:'法式',label:'法式'},{val:'意式',label:'意式'},{val:'古典欧式',label:'古典欧式'},
+                        {val:'巴洛克',label:'巴洛克'},{val:'洛可可',label:'洛可可'},{val:'哥特式',label:'哥特式'},
+                        {val:'文艺复兴',label:'文艺复兴'},{val:'英伦风',label:'英伦风'},{val:'地中海',label:'地中海'},
+                        {val:'北欧风',label:'北欧风'}
+                    ]},
+                    { title: '美洲类', options: [
+                        {val:'美式复古',label:'美式复古'},{val:'工业风',label:'工业风'},
+                        {val:'纽约SOHO',label:'纽约SOHO'},{val:'波西米亚',label:'波西米亚'},{val:'西海岸风',label:'西海岸风'}
+                    ]},
+                    { title: '热带类', options: [
+                        {val:'巴厘岛风',label:'巴厘岛风'},{val:'东南亚风',label:'东南亚风'},
+                        {val:'热带雨林风',label:'热带雨林风'},{val:'海岛度假风',label:'海岛度假风'}
+                    ]},
+                    { title: '小众高级', options: [
+                        {val:'暗黑系',label:'暗黑系'},{val:'废土风',label:'废土风'},{val:'蒸汽朋克',label:'蒸汽朋克'},
+                        {val:'Y2K未来风',label:'Y2K未来风'},{val:'千禧风',label:'千禧风'},{val:'多巴胺风',label:'多巴胺风'},
+                        {val:'性冷淡风',label:'性冷淡风'},{val:'艺术装置风',label:'艺术装置风'},{val:'美术馆风',label:'美术馆风'},
+                        {val:'洞穴风',label:'洞穴风'},{val:'原始主义',label:'原始主义'}
+                    ]}
+                ]},
+                { id: 'facade_material', label: '外立面材质', icon: '🧱', multi: true, groups: [
+                    { title: '石材类', options: [
+                        {val:'大理石',label:'大理石'},{val:'花岗岩',label:'花岗岩'},{val:'奢石',label:'奢石'},
+                        {val:'洞石',label:'洞石'},{val:'火山岩',label:'火山岩'},{val:'板岩',label:'板岩'},
+                        {val:'青石',label:'青石'},{val:'石英石',label:'石英石'},{val:'人造石',label:'人造石'}
+                    ]},
+                    { title: '金属类', options: [
+                        {val:'不锈钢',label:'不锈钢'},{val:'黑钛',label:'黑钛'},{val:'黄铜',label:'黄铜'},
+                        {val:'紫铜',label:'紫铜'},{val:'钛金',label:'钛金'},{val:'铝板',label:'铝板'},
+                        {val:'穿孔铝板',label:'穿孔铝板'},{val:'镜面钢',label:'镜面钢'},{val:'拉丝钢',label:'拉丝钢'},
+                        {val:'耐候钢',label:'耐候钢'},{val:'锈钢板',label:'锈钢板'}
+                    ]},
+                    { title: '玻璃类', options: [
+                        {val:'LOW-E玻璃',label:'LOW-E玻璃'},{val:'超白玻璃',label:'超白玻璃'},
+                        {val:'长虹玻璃',label:'长虹玻璃'},{val:'雾化玻璃',label:'雾化玻璃'},
+                        {val:'曲面玻璃',label:'曲面玻璃'},{val:'彩釉玻璃',label:'彩釉玻璃'},
+                        {val:'镀膜玻璃',label:'镀膜玻璃'}
+                    ]},
+                    { title: '木材类', options: [
+                        {val:'胡桃木',label:'胡桃木'},{val:'白橡木',label:'白橡木'},{val:'樱桃木',label:'樱桃木'},
+                        {val:'柚木',label:'柚木'},{val:'防腐木',label:'防腐木'},{val:'炭化木',label:'炭化木'},
+                        {val:'木格栅',label:'木格栅'}
+                    ]},
+                    { title: '新型材料', options: [
+                        {val:'微水泥',label:'微水泥'},{val:'艺术漆',label:'艺术漆'},{val:'UHPC',label:'UHPC'},
+                        {val:'GRC',label:'GRC'},{val:'GRG',label:'GRG'},{val:'艺术混凝土',label:'艺术混凝土'},
+                        {val:'软膜天花',label:'软膜天花'},{val:'亚克力',label:'亚克力'},{val:'树脂板',label:'树脂板'},
+                        {val:'透光石',label:'透光石'}
+                    ]}
+                ]},
+                { id: 'building_lighting', label: '建筑照明', icon: '💡', multi: true, groups: [
+                    { title: '外立面灯光', options: [
+                        {val:'洗墙灯',label:'洗墙灯'},{val:'泛光灯',label:'泛光灯'},{val:'线性灯',label:'线性灯'},
+                        {val:'埋地灯',label:'埋地灯'},{val:'投光灯',label:'投光灯'},{val:'轮廓灯',label:'轮廓灯'},
+                        {val:'点光源',label:'点光源'},{val:'动态灯光',label:'动态灯光'},{val:'RGB灯光',label:'RGB灯光'},
+                        {val:'DMX灯光',label:'DMX灯光'}
+                    ]},
+                    { title: '氛围', options: [
+                        {val:'酒店感',label:'酒店感'},{val:'艺术馆感',label:'艺术馆感'},{val:'科技感',label:'科技感'},
+                        {val:'夜经济氛围',label:'夜经济氛围'},{val:'商业引流感',label:'商业引流感'},
+                        {val:'仪式感',label:'仪式感'},{val:'神秘感',label:'神秘感'}
+                    ]}
+                ]},
+                { id: 'interior_plan', label: '家装户型', icon: '🏠', multi: false, groups: [
+                    { title: '单身公寓', options: [
+                        {val:'开放式LOFT公寓',label:'开放式LOFT公寓'},{val:'一字型公寓',label:'一字型公寓'},
+                        {val:'长条型公寓',label:'长条型公寓'},{val:'微型公寓',label:'微型公寓'},
+                        {val:'青年公寓',label:'青年公寓'},{val:'商住两用公寓',label:'商住两用公寓'},
+                        {val:'电竞公寓',label:'电竞公寓'},{val:'民宿型公寓',label:'民宿型公寓'},
+                        {val:'酒店式公寓',label:'酒店式公寓'},{val:'高层景观公寓',label:'高层景观公寓'}
+                    ]},
+                    { title: '一房一厅', options: [
+                        {val:'一房一厅一卫',label:'一房一厅一卫'},{val:'一房一厅带阳台',label:'一房一厅带阳台'},
+                        {val:'一房一厅开放式厨房',label:'一房一厅开放式厨房'},{val:'一房一厅LOFT',label:'一房一厅LOFT'},
+                        {val:'一房一厅横厅',label:'一房一厅横厅'},{val:'一房一厅带书房',label:'一房一厅带书房'},
+                        {val:'一房一厅带衣帽间',label:'一房一厅带衣帽间'}
+                    ]},
+                    { title: '两房一厅', options: [
+                        {val:'两房一厅一卫',label:'两房一厅一卫'},{val:'两房一厅两卫',label:'两房一厅两卫'},
+                        {val:'两房两厅',label:'两房两厅'},{val:'两房带儿童房',label:'两房带儿童房'},
+                        {val:'两房带榻榻米',label:'两房带榻榻米'},{val:'两房带书房',label:'两房带书房'},
+                        {val:'两房横厅',label:'两房横厅'},{val:'两房竖厅',label:'两房竖厅'},
+                        {val:'两房南北通透',label:'两房南北通透'},{val:'老破小两房改造',label:'老破小两房改造'}
+                    ]},
+                    { title: '三房两厅', options: [
+                        {val:'三房两厅一卫',label:'三房两厅一卫'},{val:'三房两厅两卫',label:'三房两厅两卫'},
+                        {val:'三房两厅双阳台',label:'三房两厅双阳台'},{val:'三房两厅横厅',label:'三房两厅横厅'},
+                        {val:'三房两厅大横厅',label:'三房两厅大横厅'},{val:'三房两厅开放式厨房',label:'三房两厅开放式厨房'},
+                        {val:'三房两厅带岛台',label:'三房两厅带岛台'},{val:'三房两厅带书房',label:'三房两厅带书房'},
+                        {val:'三房两厅带电竞房',label:'三房两厅带电竞房'},{val:'三房两厅奶油风',label:'三房两厅奶油风'},
+                        {val:'三房两厅轻奢风',label:'三房两厅轻奢风'},{val:'三房两厅中古风',label:'三房两厅中古风'},
+                        {val:'三房两厅原木风',label:'三房两厅原木风'}
+                    ]},
+                    { title: '四房两厅', options: [
+                        {val:'四房两厅两卫',label:'四房两厅两卫'},{val:'四房三卫',label:'四房三卫'},
+                        {val:'四房带保姆房',label:'四房带保姆房'},{val:'四房双主卧',label:'四房双主卧'},
+                        {val:'四房横厅',label:'四房横厅'},{val:'四房大平层',label:'四房大平层'},
+                        {val:'四房带独立茶室',label:'四房带独立茶室'},{val:'四房带影音室',label:'四房带影音室'},
+                        {val:'四房带书房',label:'四房带书房'},{val:'四房带儿童活动区',label:'四房带儿童活动区'}
+                    ]},
+                    { title: '大平层', options: [
+                        {val:'四房大平层',label:'四房大平层'},{val:'五房大平层',label:'五房大平层'},
+                        {val:'六房大平层',label:'六房大平层'},{val:'江景大平层',label:'江景大平层'},
+                        {val:'顶层大平层',label:'顶层大平层'},{val:'豪宅大平层',label:'豪宅大平层'},
+                        {val:'现代极简大平层',label:'现代极简大平层'},{val:'意式极简大平层',label:'意式极简大平层'},
+                        {val:'宋式大平层',label:'宋式大平层'}
+                    ]},
+                    { title: '复式住宅', options: [
+                        {val:'小复式',label:'小复式'},{val:'LOFT复式',label:'LOFT复式'},
+                        {val:'挑空复式',label:'挑空复式'},{val:'现代复式',label:'现代复式'},
+                        {val:'轻奢复式',label:'轻奢复式'},{val:'空中复式',label:'空中复式'},{val:'顶跃复式',label:'顶跃复式'}
+                    ]},
+                    { title: '别墅类', options: [
+                        {val:'独栋别墅',label:'独栋别墅'},{val:'双拼别墅',label:'双拼别墅'},{val:'联排别墅',label:'联排别墅'},
+                        {val:'合院别墅',label:'合院别墅'},{val:'叠拼别墅',label:'叠拼别墅'},
+                        {val:'两层别墅',label:'两层别墅'},{val:'三层别墅',label:'三层别墅'},{val:'四层别墅',label:'四层别墅'},
+                        {val:'地下室别墅',label:'地下室别墅'},
+                        {val:'新中式别墅',label:'新中式别墅'},{val:'现代别墅',label:'现代别墅'},{val:'法式别墅',label:'法式别墅'},
+                        {val:'欧式别墅',label:'欧式别墅'},{val:'地中海别墅',label:'地中海别墅'},{val:'侘寂别墅',label:'侘寂别墅'},
+                        {val:'宋式别墅',label:'宋式别墅'},
+                        {val:'度假别墅',label:'度假别墅'},{val:'民宿别墅',label:'民宿别墅'},{val:'庭院别墅',label:'庭院别墅'},
+                        {val:'泳池别墅',label:'泳池别墅'},{val:'山景别墅',label:'山景别墅'},{val:'海景别墅',label:'海景别墅'}
+                    ]}
+                ]},
+                { id: 'interior_structure', label: '空间结构', icon: '📐', multi: true, groups: [
+                    { title: '客厅结构', options: [
+                        {val:'横厅',label:'横厅'},{val:'竖厅',label:'竖厅'},{val:'LDK一体化',label:'LDK一体化'},
+                        {val:'双厅',label:'双厅'},{val:'下沉式客厅',label:'下沉式客厅'},{val:'挑空客厅',label:'挑空客厅'}
+                    ]},
+                    { title: '厨房结构', options: [
+                        {val:'开放式厨房',label:'开放式厨房'},{val:'封闭式厨房',label:'封闭式厨房'},
+                        {val:'岛台厨房',label:'岛台厨房'},{val:'U型厨房',label:'U型厨房'},{val:'一字型厨房',label:'一字型厨房'}
+                    ]},
+                    { title: '阳台结构', options: [
+                        {val:'双阳台',label:'双阳台'},{val:'景观阳台',label:'景观阳台'},
+                        {val:'家政阳台',label:'家政阳台'},{val:'花园阳台',label:'花园阳台'}
+                    ]},
+                    { title: '卫浴结构', options: [
+                        {val:'干湿分离',label:'干湿分离'},{val:'双台盆',label:'双台盆'},
+                        {val:'三分离卫浴',label:'三分离卫浴'},{val:'酒店式卫浴',label:'酒店式卫浴'}
+                    ]}
+                ]},
+                { id: 'interior_style', label: '家装风格', icon: '🛋️', multi: false, groups: [
+                    { title: '极简类', options: [
+                        {val:'日式极简',label:'日式极简'},{val:'意式极简',label:'意式极简'},
+                        {val:'奶油极简',label:'奶油极简'},{val:'黑白极简',label:'黑白极简'},{val:'侘寂极简',label:'侘寂极简'}
+                    ]},
+                    { title: '轻奢类', options: [
+                        {val:'法式轻奢',label:'法式轻奢'},{val:'意式轻奢',label:'意式轻奢'},
+                        {val:'现代轻奢',label:'现代轻奢'},{val:'酒店轻奢',label:'酒店轻奢'}
+                    ]},
+                    { title: '东方类', options: [
+                        {val:'宋式',label:'宋式'},{val:'新中式',label:'新中式'},{val:'禅意',label:'禅意'},{val:'唐风',label:'唐风'}
+                    ]},
+                    { title: '情绪类', options: [
+                        {val:'治愈风',label:'治愈风'},{val:'松弛感',label:'松弛感'},{val:'静奢风',label:'静奢风'},
+                        {val:'艺术感住宅',label:'艺术感住宅'},{val:'电影感住宅',label:'电影感住宅'}
+                    ]},
+                    { title: '潮流类', options: [
+                        {val:'电竞风',label:'电竞风'},{val:'二次元',label:'二次元'},{val:'赛博朋克',label:'赛博朋克'},
+                        {val:'Y2K',label:'Y2K'},{val:'多巴胺',label:'多巴胺'}
+                    ]}
+                ]},
+                { id: 'commercial', label: '工装商业', icon: '🏢', multi: false, groups: [
+                    { title: '餐饮', options: [
+                        {val:'火锅',label:'火锅'},{val:'烧烤',label:'烧烤'},{val:'日料',label:'日料'},
+                        {val:'韩餐',label:'韩餐'},{val:'西餐',label:'西餐'},{val:'中餐',label:'中餐'},
+                        {val:'小酒馆',label:'小酒馆'},{val:'夜宵',label:'夜宵'},{val:'奶茶',label:'奶茶'},{val:'咖啡',label:'咖啡'}
+                    ]},
+                    { title: '零售', options: [
+                        {val:'潮牌店',label:'潮牌店'},{val:'美妆店',label:'美妆店'},{val:'珠宝店',label:'珠宝店'},
+                        {val:'数码店',label:'数码店'},{val:'集合店',label:'集合店'},{val:'快闪店',label:'快闪店'}
+                    ]},
+                    { title: '娱乐', options: [
+                        {val:'酒吧',label:'酒吧'},{val:'KTV',label:'KTV'},{val:'剧本杀',label:'剧本杀'},
+                        {val:'VR馆',label:'VR馆'},{val:'电竞馆',label:'电竞馆'}
+                    ]},
+                    { title: '办公', options: [
+                        {val:'AI办公',label:'AI办公'},{val:'科技公司',label:'科技公司'},
+                        {val:'创意办公',label:'创意办公'},{val:'联合办公',label:'联合办公'}
+                    ]}
+                ]},
+                { id: 'landscape', label: '景观庭院', icon: '🌿', multi: true, groups: [
+                    { title: '庭院类型', options: [
+                        {val:'中式庭院',label:'中式庭院'},{val:'日式庭院',label:'日式庭院'},{val:'枯山水',label:'枯山水'},
+                        {val:'法式花园',label:'法式花园'},{val:'英式花园',label:'英式花园'},{val:'森林庭院',label:'森林庭院'},
+                        {val:'热带庭院',label:'热带庭院'},{val:'现代极简庭院',label:'现代极简庭院'}
+                    ]},
+                    { title: '景观元素', options: [
+                        {val:'水景',label:'水景'},{val:'假山',label:'假山'},{val:'泳池',label:'泳池'},
+                        {val:'篝火区',label:'篝火区'},{val:'凉亭',label:'凉亭'},{val:'景观桥',label:'景观桥'},
+                        {val:'枯山水',label:'枯山水'},{val:'雕塑',label:'雕塑'},{val:'艺术装置',label:'艺术装置'}
+                    ]}
+                ]},
+                { id: 'renovation', label: '建筑改造', icon: '🔧', multi: false, groups: [
+                    { title: '老房改造', options: [
+                        {val:'80年代老房',label:'80年代老房'},{val:'学区房',label:'学区房'},
+                        {val:'老破小',label:'老破小'},{val:'城中村',label:'城中村'}
+                    ]},
+                    { title: '商业改造', options: [
+                        {val:'老商场升级',label:'老商场升级'},{val:'老酒店翻新',label:'老酒店翻新'},
+                        {val:'餐饮升级',label:'餐饮升级'},{val:'门头改造',label:'门头改造'}
+                    ]}
+                ]},
+                { id: 'camera', label: '摄影镜头', icon: '📷', multi: true, groups: [
+                    { title: '镜头', options: [
+                        {val:'广角',label:'广角'},{val:'超广角',label:'超广角'},{val:'长焦',label:'长焦'},
+                        {val:'鱼眼',label:'鱼眼'},{val:'微距',label:'微距'},{val:'无人机',label:'无人机'},
+                        {val:'鸟瞰',label:'鸟瞰'},{val:'人眼视角',label:'人眼视角'},{val:'第一人称视角',label:'第一人称视角'},
+                        {val:'电影镜头',label:'电影镜头'},{val:'纪实镜头',label:'纪实镜头'},{val:'建筑摄影镜头',label:'建筑摄影镜头'}
+                    ]},
+                    { title: '构图', options: [
+                        {val:'中轴构图',label:'中轴构图'},{val:'对称构图',label:'对称构图'},{val:'三分法',label:'三分法'},
+                        {val:'留白构图',label:'留白构图'},{val:'引导线构图',label:'引导线构图'},{val:'框架式构图',label:'框架式构图'},
+                        {val:'黄金比例构图',label:'黄金比例构图'},{val:'电影式构图',label:'电影式构图'},
+                        {val:'纵深构图',label:'纵深构图'},{val:'环绕式构图',label:'环绕式构图'},
+                        {val:'中心聚焦构图',label:'中心聚焦构图'},{val:'大透视构图',label:'大透视构图'}
+                    ]}
+                ]},
+                { id: 'time', label: '时间光影', icon: '⏰', multi: false, groups: [
+                    { title: '时段', options: [
+                        {val:'清晨',label:'清晨'},{val:'黄金时刻',label:'黄金时刻'},{val:'阴天',label:'阴天'},
+                        {val:'夜景',label:'夜景'},{val:'雨天',label:'雨天'},{val:'丁达尔光',label:'丁达尔光'}
+                    ]}
+                ]},
+            ];
+
+            const selections = {};
+            CLASSIFICATION_DATA.forEach(c => { if (!c.isInput) selections[c.id] = c.multi ? [] : ''; });
+            const projectInfo = { name: '', area: '', floor: '', budget: '', region: '华东' };
+            let currentTab = 'report';
+            let generatedPrompts = [];
+            let fullReport = null;
+            const $ = (s, c = document) => c.querySelector(s);
+            const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+            const dom = {
+                leftScroll: $('#leftScroll'), rightScroll: $('#rightScroll'),
+                selCount: $('#selCount'), totalBadge: $('#totalBadge'), toast: $('#toast'),
+                rightTitle: $('#rightTitle'), copyAllBtn: $('#copyAllBtn')
+            };
+            let toastTimer;
+
+            function buildLeft() {
+                let html = `<div class="accordion open"><div class="accordion-header" onclick="toggleAccordion(this)"><span class="accordion-label">📋 项目信息</span><span class="accordion-icon">▼</span></div><div class="accordion-body">
+                    <div class="input-row"><label>项目名称</label><input id="pi_name" placeholder="e.g. 南山林语"></div>
+                    <div class="input-row"><label>面积(㎡)</label><input id="pi_area" type="number" placeholder="380"></div>
+                    <div class="input-row"><label>层高(m)</label><input id="pi_floor" type="number" step="0.1" placeholder="3.2"></div>
+                    <div class="input-row"><label>预算(万元)</label><input id="pi_budget" type="number" placeholder="280"></div>
+                    <div class="input-row"><label>地区</label><select id="pi_region"><option>华东</option><option>华南</option><option>华北</option><option>西南</option></select></div>
+                </div></div>`;
+                CLASSIFICATION_DATA.forEach((cat, idx) => {
+                    if (cat.isInput) return;
+                    let open = idx <= 3;
+                    html += `<div class="accordion ${open?'open':''}"><div class="accordion-header" onclick="toggleAccordion(this)"><span class="accordion-label">${cat.icon} ${cat.label}</span><span class="accordion-icon">▼</span></div><div class="accordion-body">`;
+                    cat.groups.forEach(g => {
+                        html += `<div class="tag-group"><div class="tag-group-title">${g.title}</div><div class="tags" data-field="${cat.id}" data-multi="${cat.multi}">`;
+                        g.options.forEach(o => html += `<span class="tag" data-val="${o.val}" data-field="${cat.id}" data-multi="${cat.multi}">${o.label}</span>`);
+                        html += `</div></div>`;
+                    });
+                    html += `</div></div>`;
+                });
+                dom.leftScroll.innerHTML = html;
+                $$('.tag[data-field]', dom.leftScroll).forEach(t => t.addEventListener('click', handleTag));
+                ['name','area','floor','budget'].forEach(k => { let el = $('#pi_'+k); if(el) el.addEventListener('input', () => { projectInfo[k]=el.value; }); });
+                let regEl = $('#pi_region'); if(regEl){ regEl.addEventListener('change', ()=>{ projectInfo.region=regEl.value; }); projectInfo.region=regEl.value; }
+            }
+
+            function toggleAccordion(h) { h.closest('.accordion').classList.toggle('open'); }
+            function handleTag(e) {
+                let t = e.target.closest('.tag'); if(!t||!t.dataset.field) return;
+                let field = t.dataset.field, multi = t.dataset.multi==='true', val = t.dataset.val;
+                if(multi){ t.classList.toggle('multi-selected'); selections[field] = $$(`.tag[data-field="${field}"].multi-selected`, dom.leftScroll).map(x=>x.dataset.val); }
+                else { $$(`.tag[data-field="${field}"]`, dom.leftScroll).forEach(x=>x.classList.remove('selected')); t.classList.add('selected'); selections[field]=val; }
+                updateSelCount();
+            }
+            function updateSelCount(){ let c=0; Object.values(selections).forEach(v=>{ if(Array.isArray(v)) c+=v.length; else if(v) c+=1; }); dom.selCount.textContent='已选'+c+'项'; }
+            function getSel(id){ let v=selections[id]; return Array.isArray(v)?v:(v?[v]:[]); }
+            function getSelSingle(id){ let v=selections[id]; return Array.isArray(v)?v[0]||'':v||''; }
+
+            function copyText(text, btnElement){
+                if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+                    navigator.clipboard.writeText(text).then(()=>{ handleCopySuccess(btnElement); }).catch(()=>{ fallbackCopy(text,btnElement); });
+                } else fallbackCopy(text,btnElement);
+            }
+            function fallbackCopy(text, btnElement){
+                try{
+                    const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;'; ta.setAttribute('readonly',''); document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); document.body.removeChild(ta);
+                    if(ok) handleCopySuccess(btnElement); else handleCopyError(btnElement);
+                }catch(err){ handleCopyError(btnElement); }
+            }
+            function handleCopySuccess(btnElement){ if(btnElement){ btnElement.classList.add('copied'); btnElement.textContent='✓ 已复制'; setTimeout(()=>{ btnElement.classList.remove('copied'); btnElement.textContent='📋 复制'; },1800); } showToast('✅ 已复制'); }
+            function handleCopyError(btnElement){ if(btnElement){ btnElement.textContent='⚠ 重试'; btnElement.style.borderColor='var(--red)'; btnElement.style.color='var(--red)'; setTimeout(()=>{ btnElement.textContent='📋 复制'; btnElement.style.borderColor='var(--border)'; btnElement.style.color='var(--label)'; },2000); } showToast('❌ 复制失败'); }
+            function showToast(msg){ if(toastTimer)clearTimeout(toastTimer); dom.toast.textContent=msg; dom.toast.classList.add('show'); toastTimer=setTimeout(()=>{dom.toast.classList.remove('show');toastTimer=null;},2500); }
+
+            function generateFullReport(){
+                let bt=getSelSingle('building_type')||'', bh=getSelSingle('building_height')||'', bs=getSelSingle('building_structure')||'';
+                let st=getSelSingle('arch_style')||'', mats=getSel('facade_material'), lights=getSel('building_lighting');
+                let plan=getSelSingle('interior_plan')||'', struct=getSel('interior_structure'), istyle=getSelSingle('interior_style')||'';
+                let cam=getSel('camera'), time=getSelSingle('time')||'';
+                let area=projectInfo.area||380, region=projectInfo.region||'华东';
+                let reportHTML = `<div class="report-card"><h3>🧠 全链路分析报告</h3>`;
+                if(bt) reportHTML+=`<p><strong>建筑类型：</strong>${bt}</p>`;
+                if(bh) reportHTML+=`<p><strong>高度：</strong>${bh}</p>`;
+                if(bs) reportHTML+=`<p><strong>结构：</strong>${bs}</p>`;
+                if(st) reportHTML+=`<p><strong>风格：</strong>${st}</p>`;
+                if(plan) reportHTML+=`<p><strong>户型：</strong>${plan}</p>`;
+                if(struct.length) reportHTML+=`<p><strong>空间结构：</strong>${struct.join('、')}</p>`;
+                if(istyle) reportHTML+=`<p><strong>家装风格：</strong>${istyle}</p>`;
+                if(mats.length) reportHTML+=`<p><strong>外立面材质：</strong>${mats.join('、')}</p>`;
+                if(lights.length) reportHTML+=`<p><strong>照明：</strong>${lights.join('、')}</p>`;
+                if(cam.length) reportHTML+=`<p><strong>镜头/构图：</strong>${cam.join('、')}</p>`;
+                if(time) reportHTML+=`<p><strong>时间：</strong>${time}</p>`;
+                reportHTML+=`<p><strong>面积：</strong>${area}㎡ | <strong>地区：</strong>${region}</p></div>`;
+                reportHTML+=`<div class="report-card"><h3>💰 施工预算摘要</h3><div id="budgetSummary"></div></div>`;
+                fullReport=reportHTML;
+                switchTab('report');
+                renderBudgetSummary();
+                showToast('✅ 报告已生成');
+            }
+            function renderBudgetSummary(){
+                let area=parseFloat(projectInfo.area)||380;
+                let matCost=Math.round(area*1200), labor=Math.round(area*500), design=Math.round((matCost+labor)*0.08), total=matCost+labor+design;
+                let html=`<table class="budget-table"><tr><th>项目</th><th>金额(元)</th></tr><tr><td>材料费</td><td>${matCost.toLocaleString()}</td></tr><tr><td>人工费</td><td>${labor.toLocaleString()}</td></tr><tr><td>设计管理费</td><td>${design.toLocaleString()}</td></tr></table><div class="budget-total">预估总价 ≈ ${(total/10000).toFixed(1)}万元</div>`;
+                let el=$('#budgetSummary'); if(el) el.innerHTML=html;
+            }
+
+            function generatePrompts(){
+                let bt=getSelSingle('building_type')||'', bh=getSelSingle('building_height')||'', bs=getSelSingle('building_structure')||'';
+                let st=getSelSingle('arch_style')||'', mats=getSel('facade_material'), lights=getSel('building_lighting');
+                let plan=getSelSingle('interior_plan')||'', struct=getSel('interior_structure'), istyle=getSelSingle('interior_style')||'';
+                let cam=getSel('camera'), time=getSelSingle('time')||'';
+                if(mats.length<2) mats=['超白玻璃','铝板'];
+                if(lights.length<2) lights=['酒店感','艺术馆感'];
+                if(cam.length<2) cam=['广角','电影镜头'];
+                let prompts=[], used=new Set();
+                for(let i=0;i<20;i++){
+                    let m1=mats[i%mats.length], m2=mats[(i+3)%mats.length];
+                    let l1=lights[i%lights.length], l2=lights[(i+1)%lights.length];
+                    let c1=cam[i%cam.length], comp=['对称构图','引导线构图','留白构图','三分法'][i%4];
+                    let t=time||['清晨','黄昏','夜景','阴天'][i%4];
+                    let key=`${m1}|${l1}|${c1}|${t}|${i}`;
+                    if(used.has(key)){ let tries=0; while(used.has(key)&&tries<50){ m1=mats[(i+tries)%mats.length]; l1=lights[(i+tries)%lights.length]; c1=cam[(i+tries)%cam.length]; t=['清晨','黄金时刻','阴天','夜景'][tries%4]; key=`${m1}|${l1}|${c1}|${t}|${i}`; tries++; } }
+                    used.add(key);
+                    let parts=[];
+                    if(bt) parts.push(bt);
+                    if(bh) parts.push(bh);
+                    if(bs) parts.push(bs);
+                    if(st) parts.push(st);
+                    if(plan) parts.push(plan);
+                    if(istyle) parts.push(istyle);
+                    let prefix=parts.length?parts.join('·')+' ':'';
+                    let structText=struct.length?`空间结构${struct.join('、')}，`:'';
+                    let text=`${prefix}${t}光线，${c1}拍摄，${comp}。${structText}外立面${m1}与${m2}，灯光${l1}+${l2}。细节材质肌理真实，电影级超写实。`;
+                    prompts.push({id:i+1,text});
+                }
+                generatedPrompts=prompts;
+                dom.totalBadge.textContent=prompts.length+'组';
+                switchTab('prompts');
+                renderPrompts();
+            }
+            function renderPrompts(){
+                if(!generatedPrompts.length){ dom.rightScroll.innerHTML='<div class="report-card"><p>暂无提示词，请先生成。</p></div>'; return; }
+                let html='';
+                generatedPrompts.forEach(p=>{ html+=`<div class="prompt-card"><span class="prompt-num">PROMPT ${String(p.id).padStart(2,'0')}</span><div class="prompt-text" id="promptText${p.id}">${p.text}</div><button class="btn-copy" data-prompt-id="${p.id}" onclick="copySinglePrompt(${p.id}, this)">📋 复制</button></div>`; });
+                dom.rightScroll.innerHTML=html;
+            }
+            function copySinglePrompt(promptId, btnElement){
+                const prompt=generatedPrompts.find(p=>p.id===promptId);
+                if(prompt) copyText(prompt.text, btnElement);
+                else { const el=document.getElementById('promptText'+promptId); if(el) copyText(el.textContent, btnElement); else showToast('❌ 未找到'); }
+            }
+            function copyAllPrompts(){ if(!generatedPrompts.length){ showToast('⚠ 请先生成提示词'); return; } copyText(generatedPrompts.map(p=>`【${String(p.id).padStart(2,'0')}】${p.text}`).join('\n\n'),null); }
+            function switchTab(tab){
+                currentTab=tab; $$('.right-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+                dom.copyAllBtn.style.display=tab==='prompts'?'inline-block':'none';
+                if(tab==='report'){ dom.rightTitle.textContent='📊 分析报告'; if(fullReport) dom.rightScroll.innerHTML=fullReport; else generateFullReport(); }
+                else if(tab==='prompts'){ dom.rightTitle.textContent='📝 提示词'; renderPrompts(); }
+                else if(tab==='budget'){ dom.rightTitle.textContent='💰 报价'; renderBudgetFull(); }
+            }
+            function renderBudgetFull(){
+                let area=parseFloat(projectInfo.area)||380;
+                let html=`<div class="report-card"><h3>💰 施工报价明细</h3><table class="budget-table"><tr><th>分项</th><th>金额(元)</th></tr>
+                <tr><td>拆除改造</td><td>${(area*80).toLocaleString()}</td></tr>
+                <tr><td>水电工程</td><td>${(area*150).toLocaleString()}</td></tr>
+                <tr><td>外立面</td><td>${(area*600).toLocaleString()}</td></tr>
+                <tr><td>照明</td><td>${(area*200).toLocaleString()}</td></tr>
+                <tr><td>材料合计</td><td>${(area*1200).toLocaleString()}</td></tr>
+                <tr><td>人工合计</td><td>${(area*500).toLocaleString()}</td></tr>
+                <tr><td>设计管理费</td><td>${Math.round(area*1200*0.08).toLocaleString()}</td></tr>
+                </table><div class="budget-total">总计 ≈ ${((area*1700+area*1200*0.08)/10000).toFixed(1)}万元</div></div>`;
+                dom.rightScroll.innerHTML=html;
+            }
+            function clearAll(){
+                CLASSIFICATION_DATA.forEach(c=>{ if(!c.isInput) selections[c.id]=c.multi?[]:''; });
+                $$('.tag',dom.leftScroll).forEach(t=>t.classList.remove('selected','multi-selected'));
+                ['name','area','floor','budget'].forEach(k=>{ let el=$('#pi_'+k); if(el) el.value=''; });
+                generatedPrompts=[]; fullReport=null; dom.totalBadge.textContent='0组'; updateSelCount();
+                dom.rightScroll.innerHTML='<div class="report-card"><p>请选择参数并生成。</p></div>'; switchTab('report');
+            }
+
+            window.toggleAccordion=toggleAccordion; window.generateFullReport=generateFullReport; window.generatePrompts=generatePrompts;
+            window.copySinglePrompt=copySinglePrompt; window.copyAllPrompts=copyAllPrompts; window.clearAll=clearAll; window.switchTab=switchTab;
+            buildLeft(); updateSelCount(); setTimeout(()=>{ generateFullReport(); },300);
+        })();
+    </script>
+</body>
+</html>
